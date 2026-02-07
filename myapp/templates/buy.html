@@ -1,0 +1,479 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        .con {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .results-info {
+            font-size: 16px;
+            color: #666;
+        }
+
+        .view-options {
+            display: flex;
+            gap: 10px;
+        }
+
+        .view-btn {
+            padding: 8px 15px;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            font-size: 14px;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+
+        .view-btn:hover {
+            background: #333;
+            color: white;
+        }
+
+        .listings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .listing-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .listing-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+
+        .image-container {
+            position: relative;
+            height: 250px;
+            overflow: hidden;
+        }
+
+        .listing-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .status-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #2c3e50;
+            color: white;
+            padding: 6px 16px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .open-house-badge {
+            position: absolute;
+            bottom: 15px;
+            left: 15px;
+            background: #e74c3c;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .open-house-stamp {
+            position: absolute;
+            bottom: 15px;
+            left: 15px;
+            width: 100px;
+            height: 100px;
+            background: #e74c3c;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            border: 4px solid white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        .stamp-text-top {
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+
+        .stamp-text-main {
+            font-size: 16px;
+            text-transform: uppercase;
+            margin: 2px 0;
+        }
+
+        .stamp-text-bottom {
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+
+        .open-house-details {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 12px 16px;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .open-house-details strong {
+            display: block;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .listing-content {
+            padding: 20px;
+        }
+
+        .price {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 12px;
+        }
+
+        .address {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
+        }
+
+        .location {
+            font-size: 14px;
+            color: #777;
+            margin-bottom: 15px;
+        }
+
+        .property-details {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .detail-badge {
+            background: #ecf0f1;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #555;
+        }
+
+        .agency {
+            font-size: 13px;
+            color: #999;
+            padding-top: 12px;
+            border-top: 1px solid #eee;
+        }
+
+        .logo {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 18px;
+            color: #2c3e50;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        @media (max-width: 768px) {
+            .listings-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+         /* Footer */
+        footer {
+            background: #1a1a1a;
+            color: white;
+            padding: 3rem 2rem 1.5rem;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section h3 {
+            margin-bottom: 1.5rem;
+            color: #2c5f8d;
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 0.8rem;
+        }
+
+        .footer-section a {
+            color: #bbb;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-section a:hover {
+            color: white;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid #333;
+            color: #888;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero p {
+                font-size: 1.1rem;
+            }
+
+            .logo {
+                font-size: 2rem;
+            }
+
+            .search-form {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="con">
+        <div class="header">
+            <div class="results-info">31 results | Page 1 of 3</div>
+            <div class="view-options">
+                <button class="view-btn">12</button>
+                <button class="view-btn">24</button>
+                <button class="view-btn">48</button>
+            </div>
+        </div>
+
+        <div class="listings-grid">
+            <!-- Listing 1 -->
+            <div class="listing-card">
+                <div class="image-container">
+                    <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800&h=600&fit=crop" alt="Modern House" class="listing-image">
+                    <div class="logo">IR<br><span style="font-size: 10px;">REALTOR</span></div>
+                    <div class="status-badge">FOR SALE</div>
+                    <div class="open-house-badge">OPEN HOUSE</div>
+                    <div class="open-house-stamp">
+                        <span class="stamp-text-top">OPEN</span>
+                        <span class="stamp-text-main">HOUSE</span>
+                        <span class="stamp-text-bottom">Saturday<br>Feb 7th<br>10-11:30am</span>
+                    </div>
+                </div>
+                <div class="listing-content">
+                    <div class="price">$1,399,000</div>
+                    <div class="address">3900 Eagle Ridge Place</div>
+                    <div class="location">Powell River, British Columbia</div>
+                    <div class="property-details">
+                        <span class="detail-badge">4 Bedroom</span>
+                        <span class="detail-badge">3 Bathroom</span>
+                        <span class="detail-badge">2,940 ft²</span>
+                    </div>
+                    <div class="agency">Royal LePage Powell River</div>
+                </div>
+            </div>
+
+            <!-- Listing 2 -->
+            <div class="listing-card">
+                <div class="image-container">
+                    <img src="https://images.unsplash.com/photo-1572120360610-d971b9d7767c?w=800&h=600&fit=crop" alt="Family Home" class="listing-image">
+                    <div class="logo">IR<br><span style="font-size: 10px;">REALTOR</span></div>
+                    <div class="open-house-stamp">
+                        <span class="stamp-text-top">OPEN</span>
+                        <span class="stamp-text-main">HOUSE</span>
+                    </div>
+                    <div class="open-house-details">
+                        <strong>Saturday<br>February 7th</strong>
+                        11am - 12pm
+                    </div>
+                </div>
+                <div class="listing-content">
+                    <div class="price">$849,000</div>
+                    <div class="address">7176 Georgia Cres</div>
+                    <div class="location">Powell River, British Columbia</div>
+                    <div class="property-details">
+                        <span class="detail-badge">3 Bedroom</span>
+                        <span class="detail-badge">2 Bathroom</span>
+                        <span class="detail-badge">1,360 ft²</span>
+                    </div>
+                    <div class="agency">Royal LePage Powell River</div>
+                </div>
+            </div>
+
+            <!-- Listing 3 -->
+            <div class="listing-card">
+                <div class="image-container">
+                    <img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&h=600&fit=crop" alt="Commercial Property" class="listing-image">
+                    <div class="logo">IR<br><span style="font-size: 10px;">REALTOR</span></div>
+                    <div class="status-badge">FOR SALE</div>
+                </div>
+                <div class="listing-content">
+                    <div class="price">$3,600,000</div>
+                    <div class="address">4555 Marine Ave</div>
+                    <div class="location">Powell River, British Columbia</div>
+                    <div class="property-details">
+                        <span class="detail-badge">10,849 ft²</span>
+                    </div>
+                    <div class="agency">Royal LePage Powell River<br>Colliers Macaulay Nicolls</div>
+                </div>
+            </div>
+
+            <!-- Listing 4 -->
+            <div class="listing-card">
+                <div class="image-container">
+                    <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&h=600&fit=crop" alt="Waterfront Property" class="listing-image">
+                    <div class="logo">IR<br><span style="font-size: 10px;">REALTOR</span></div>
+                    <div class="status-badge">FOR SALE</div>
+                </div>
+                <div class="listing-content">
+                    <div class="price">$1,299,900</div>
+                    <div class="address">Waterfront Paradise</div>
+                    <div class="location">Powell River, British Columbia</div>
+                    <div class="property-details">
+                        <span class="detail-badge">3 Bedroom</span>
+                        <span class="detail-badge">2 Bathroom</span>
+                        <span class="detail-badge">2,100 ft²</span>
+                    </div>
+                    <div class="agency">Royal LePage Powell River</div>
+                </div>
+            </div>
+
+            <!-- Listing 5 -->
+            <div class="listing-card">
+                <div class="image-container">
+                    <img src="https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=800&h=600&fit=crop" alt="Modern Condo" class="listing-image">
+                    <div class="logo">IR<br><span style="font-size: 10px;">REALTOR</span></div>
+                    <div class="status-badge">FOR SALE</div>
+                </div>
+                <div class="listing-content">
+                    <div class="price">$679,900</div>
+                    <div class="address">Modern Condo Complex</div>
+                    <div class="location">Powell River, British Columbia</div>
+                    <div class="property-details">
+                        <span class="detail-badge">2 Bedroom</span>
+                        <span class="detail-badge">2 Bathroom</span>
+                        <span class="detail-badge">1,200 ft²</span>
+                    </div>
+                    <div class="agency">Royal LePage Powell River</div>
+                </div>
+            </div>
+
+            <!-- Listing 6 -->
+            <div class="listing-card">
+                <div class="image-container">
+                    <img src="https://images.unsplash.com/photo-1613977257363-707ba9348227?w=800&h=600&fit=crop" alt="Luxury Apartment" class="listing-image">
+                    <div class="logo">IR<br><span style="font-size: 10px;">REALTOR</span></div>
+                    <div class="status-badge">FOR SALE</div>
+                </div>
+                <div class="listing-content">
+                    <div class="price">$589,000</div>
+                    <div class="address">Luxury Apartment Building</div>
+                    <div class="location">Powell River, British Columbia</div>
+                    <div class="property-details">
+                        <span class="detail-badge">1 Bedroom</span>
+                        <span class="detail-badge">1 Bathroom</span>
+                        <span class="detail-badge">850 ft²</span>
+                    </div>
+                    <div class="agency">Royal LePage Powell River</div>
+                </div>
+            </div>
+        </div>
+    </div>
+      <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Prime Properties</h3>
+                <p>Your trusted partner in finding the perfect home. Excellence in real estate since 2009.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#properties">Properties</a></li>
+                    <li><a href="#about">About Us</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Services</h3>
+                <ul>
+                    <li><a href="#">Buy Property</a></li>
+                    <li><a href="#">Sell Property</a></li>
+                    <li><a href="#">Rent Property</a></li>
+                    <li><a href="#">Property Management</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Contact Info</h3>
+                <ul>
+                    <li>📞 +1 (555) 123-4567</li>
+                    <li>✉️ info@primeproperties.com</li>
+                    <li>📍 123 Real Estate Ave, City</li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Prime Properties. All rights reserved.</p>
+        </div>
+    </footer>
+{% endblock %}
